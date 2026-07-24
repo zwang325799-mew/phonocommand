@@ -54,3 +54,9 @@ clap-ipa/recordings/
 
 #
 legacy_backup/
+
+git config user.email "zwang325799@gmail.com"
+
+git config user.name zwang325799-mew
+
+git remote set-url origin https://github.com/zwang325799-mew/phonocommand.git
