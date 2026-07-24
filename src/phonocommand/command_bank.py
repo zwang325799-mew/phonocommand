@@ -1,50 +1,76 @@
 
-import json
-from pathlib import Path
-from typing import List, Dict, Any
+from __future__ import annotations
+from typing import Sequence, List
+import torch
 
-from .definitions import CommandIntent, CommandTemplate
+from .definitions import CommandSpec
 
-def load_command_intents_from_json(file_path: Path) -> List[CommandIntent]:
+class CommandBank:
     """
-    Loads command intents from a JSON file.
-
-    This function reads a JSON file containing command specifications and
-    parses it into a list of CommandIntent objects, stripping out any
-    legacy or transport-specific fields (e.g., ros_packet).
-
-    Args:
-        file_path: The path to the commands.json file.
-
-    Returns:
-        A list of CommandIntent objects.
+    Stores and manages command templates and their pre-computed embeddings.
     """
-    if not file_path.is_file():
-        raise FileNotFoundError(f"Command catalog not found: {file_path}")
+    def __init__(
+        self,
+        commands: Sequence[str | CommandSpec],
+        encoder,
+        default_language: str = "eng",
+    ):
+        if not commands:
+            raise ValueError("At least one command is required.")
 
-    with file_path.open("r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    intents = []
-    for command_spec in data.get("commands", []):
-        # The main "command" text and all "aliases" become templates.
-        templates = [CommandTemplate(text=alias) for alias in command_spec.get("aliases", [])]
+        self.encoder = encoder
+        self.commands = self._normalize_commands(commands, default_language)
         
-        intent = CommandIntent(
-            id=command_spec["index"],
-            name=command_spec["command"],
-            action=command_spec["action"],
-            target=command_spec.get("target"),
-            templates=templates,
-        )
-        intents.append(intent)
+        self.template_texts: List[str] = []
+        self.template_to_command: List[int] = []
 
-    return intents
+        for i, command in enumerate(self.commands):
+            # Add the canonical text
+            self.template_texts.append(command.text)
+            self.template_to_command.append(i)
+            # Add all aliases
+            for alias in command.aliases:
+                self.template_texts.append(alias)
+                self.template_to_command.append(i)
+        
+        self._build_embeddings()
 
-def get_command_intents() -> List[CommandIntent]:
-    """
-    Default loader that points to the standard commands.json location.
-    """
-    catalog_path = Path(__file__).resolve().parent.parent.parent / "data" / "commands.json"
-    return load_command_intents_from_json(catalog_path)
+    def _normalize_commands(
+        self,
+        commands: Sequence[str | CommandSpec],
+        default_language: str,
+    ) -> List[CommandSpec]:
+        normalized = []
+        for command in commands:
+            if isinstance(command, str):
+                normalized.append(CommandSpec(text=command, language=default_language))
+            elif isinstance(command, CommandSpec):
+                normalized.append(command)
+            else:
+                raise TypeError("Each command must be a string or CommandSpec.")
+        return normalized
+
+    def _build_embeddings(self):
+        """Generates IPA and embeddings for all templates."""
+        ipa_texts = [
+            self.encoder.text_to_ipa(text, lang)
+            for text, lang in self._get_texts_with_language()
+        ]
+        self.embeddings = self.encoder.encode_text(ipa_texts)
+
+    def _get_texts_with_language(self) -> List[tuple[str, str]]:
+        """Returns a list of (text, language) for all templates."""
+        texts_with_lang = []
+        for i, template_text in enumerate(self.template_texts):
+            command_idx = self.template_to_command[i]
+            command = self.commands[command_idx]
+            texts_with_lang.append((template_text, command.language))
+        return texts_with_lang
+
+    def __len__(self) -> int:
+        return len(self.commands)
+
+    @property
+    def template_count(self) -> int:
+        return len(self.template_texts)
 
