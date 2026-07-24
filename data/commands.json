@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "packet_format": "<5f",
+  "packet_fields": [
+    "err_x",
+    "err_y",
+    "err_z",
+    "err_theta",
+    "action_type"
+  ],
+  "safe_stop_action_types": [
+    1.0,
+    2.0,
+    12.0
+  ],
+  "blocked_phrases": [
+    "self rotate left",
+    "self rotate right",
+    "self rotation left",
+    "self rotation right"
+  ],
+  "commands": [
+    {
+      "index": 1,
+      "command": "go in",
+      "action": "go",
+      "target": "in",
+      "specificity": 100,
+      "aliases": [
+        "go in",
+        "go inside",
+        "go forward",
+        "move forward",
+        "move in",
+        "advance",
+        "zoom in",
+        "go deeper",
+        "forward"
+      ],
+      "function": {
+        "name": "go_in",
+        "args": {
+          "distance": 5.0
+        }
+      },
+      "ros_packet": [
+        0.0,
+        0.0,
+        -5.0,
+        0.0,
+        12.0
+      ],
+      "stop_action_type": 12.0
+    },
+    {
+      "index": 2,
+      "command": "pull back",
+      "action": "pull",
+      "target": "back",
+      "specificity": 100,
+      "aliases": [
+        "pull back",
+        "pull out",
+        "move back",
+        "move backward",
+        "back out",
+        "withdraw",
+        "retreat",
+        "zoom out",
+        "reverse",
+        "backward"
+      ],
+      "function": {
+        "name": "pull_back",
+        "args": {
+          "distance": 5.0
+        }
+      },
+      "ros_packet": [
+        0.0,
+        0.0,
+        5.0,
+        0.0,
+        12.0
+      ],
+      "stop_action_type": 12.0
+    },
+    {
+      "index": 3,
+      "command": "tip look top",
+      "action": "tip_look",
+      "target": "top",
+      "specificity": 200,
+      "aliases": [
+        "tip look top",
+        "tip look up",
+        "tip tilt up",
+        "bending up",
+        "bending top",
+        "bend up",
+        "look up"
+      ],
+      "function": {
+        "name": "tip_look_with_direction",
+        "args": {
+          "direction": "top",
+          "angle": 5.0
+        }
+      },
+      "ros_packet": [
+        0.0,
+        5.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "stop_action_type": 1.0
+    },
+    {
+      "index": 4,
+      "command": "tip look bottom",
+      "action": "tip_look",
+      "target": "bottom",
+      "specificity": 200,
+      "aliases": [
+        "tip look bottom",
+        "tip look down",
+        "tip tilt down",
+        "bending down",
+        "bending bottom",
+        "bend down",
+        "look down"
+      ],
+      "function": {
+        "name": "tip_look_with_direction",
+        "args": {
+          "direction": "bottom",
+          "angle": 5.0
+        }
+      },
+      "ros_packet": [
+        0.0,
+        -5.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "stop_action_type": 1.0
+    },
+    {
+      "index": 5,
+      "command": "tip look left",
+      "action": "tip_look",
+      "target": "left",
+      "specificity": 200,
+      "aliases": [
+        "tip look left",
+        "tip pan left",
+        "bending left",
+        "bend left",
+        "look left"
+      ],
+      "function": {
+        "name": "tip_look_with_direction",
+        "args": {
+          "direction": "left",
+          "angle": 5.0
+        }
+      },
+      "ros_packet": [
+        -5.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "stop_action_type": 1.0
+    },
+    {
+      "index": 6,
+      "command": "tip look right",
+      "action": "tip_look",
+      "target": "right",
+      "specificity": 200,
+      "aliases": [
+        "tip look right",
+        "tip pan right",
+        "bending right",
+        "bend right",
+        "look right"
+      ],
+      "function": {
+        "name": "tip_look_with_direction",
+        "args": {
+          "direction": "right",
+          "angle": 5.0
+        }
+      },
+      "ros_packet": [
+        5.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "stop_action_type": 1.0
+    },
+    {
+      "index": 7,
+      "command": "scope look left",
+      "action": "scope_look",
+      "target": "left",
+      "specificity": 300,
+      "aliases": [
+        "scope look left",
+        "scope left",
+        "self rotate left",
+        "self-rotate left"
+      ],
+      "function": {
+        "name": "scope_look_with_direction",
+        "args": {
+          "direction": "left",
+          "angle": 5.0
+        }
+      },
+      "ros_packet": [
+        -5.0,
+        0.0,
+        0.0,
+        0.0,
+        13.0
+      ],
+      "stop_action_type": 13.0
+    },
+    {
+      "index": 8,
+      "command": "scope look right",
+      "action": "scope_look",
+      "target": "right",
+      "specificity": 300,
+      "aliases": [
+        "scope look right",
+        "scope right",
+        "self rotate right",
+        "self-rotate right"
+      ],
+      "function": {
+        "name": "scope_look_with_direction",
+        "args": {
+          "direction": "right",
+          "angle": 5.0
+        }
+      },
+      "ros_packet": [
+        5.0,
+        0.0,
+        0.0,
+        0.0,
+        13.0
+      ],
+      "stop_action_type": 13.0
+    },
+    {
+      "index": 9,
+      "command": "rotate left",
+      "action": "rotate",
+      "target": "left",
+      "specificity": 100,
+      "aliases": [
+        "rotate left",
+        "turn left",
+        "rotate counterclockwise",
+        "rotate anticlockwise",
+        "spin left",
+        "roll left"
+      ],
+      "function": {
+        "name": "rotate",
+        "args": {
+          "direction": "left",
+          "angle": 5.0
+        }
+      },
+      "ros_packet": [
+        0.0,
+        0.0,
+        0.0,
+        0.08726646259971647,
+        1.0
+      ],
+      "stop_action_type": 1.0
+    },
+    {
+      "index": 10,
+      "command": "rotate right",
+      "action": "rotate",
+      "target": "right",
+      "specificity": 100,
+      "aliases": [
+        "rotate right",
+        "turn right",
+        "rotate clockwise",
+        "spin right",
+        "roll right"
+      ],
+      "function": {
+        "name": "rotate",
+        "args": {
+          "direction": "right",
+          "angle": 5.0
+        }
+      },
+      "ros_packet": [
+        0.0,
+        0.0,
+        0.0,
+        -0.08726646259971647,
+        1.0
+      ],
+      "stop_action_type": 1.0
+    },
+    {
+      "index": 11,
+      "command": "bird eye view",
+      "action": "bird_eye_view",
+      "target": null,
+      "specificity": 200,
+      "aliases": [
+        "bird eye view",
+        "birds eye view",
+        "bird's eye view",
+        "bird view",
+        "down the tip",
+        "bird",
+        "birds"
+      ],
+      "function": {
+        "name": "bird_eye_view",
+        "args": {
+          "mode": 1
+        }
+      },
+      "ros_packet": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        2.0
+      ],
+      "stop_action_type": 2.0
+    },
+    {
+      "index": 12,
+      "command": "stop",
+      "action": "stop",
+      "target": null,
+      "specificity": 100,
+      "aliases": [
+        "stop",
+        "stop it",
+        "halt",
+        "freeze"
+      ],
+      "function": {
+        "name": "stop_action",
+        "args": {}
+      },
+      "ros_packet": null,
+      "packet_strategy": "stop_previous_motion",
+      "stop_action_type": null
+    },
+    {
+      "index": 13,
+      "command": "reset",
+      "action": "reset",
+      "target": null,
+      "specificity": 100,
+      "aliases": [
+        "reset",
+        "neutral",
+        "home",
+        "reset position",
+        "go home",
+        "recenter"
+      ],
+      "function": {
+        "name": "reset",
+        "args": {}
+      },
+      "ros_packet": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stop_action_type": null,
+      "clear_stop_context": true
+    },
+    {
+      "index": 14,
+      "command": "clean lens",
+      "action": "clean",
+      "target": "lens",
+      "specificity": 100,
+      "aliases": [
+        "lens cleaning",
+        "clean the lens",
+        "clean lens",
+        "clean it",
+        "lens cleaner",
+        "wipe the lens",
+        "wipe lens",
+        "clean the camera",
+        "clean camera",
+        "lens clean"
+      ],
+      "function": {
+        "name": "clean_lens",
+        "args": {}
+      },
+      "ros_packet": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        13.0
+      ],
+      "stop_action_type": null,
+      "clear_stop_context": true
+    }
+  ]
+}
