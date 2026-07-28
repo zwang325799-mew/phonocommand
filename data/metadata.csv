@@ -1,0 +1,5 @@
+audio_path,label,is_known
+data/samples/go_in.wav,go in,true
+data/samples/scope_look_left.wav,scope look left,true
+data/samples/good_morning.wav,,false
+data/samples/noise1.wav,,false

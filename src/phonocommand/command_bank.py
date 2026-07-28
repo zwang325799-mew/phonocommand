@@ -1,6 +1,6 @@
 
 from __future__ import annotations
-from typing import Sequence, List
+from typing import Sequence, List, Tuple
 import torch
 
 from .definitions import CommandSpec
@@ -19,21 +19,30 @@ class CommandBank:
             raise ValueError("At least one command is required.")
 
         self.encoder = encoder
-        self.commands = self._normalize_commands(commands, default_language)
+        self.commands: List[CommandSpec] = self._normalize_commands(commands, default_language)
         
+        # List of lists, e.g., [["go in", "enter"], ["go out", "exit"]]
+        self.command_templates: List[List[str]] = []
+        
+        # Maps a flat template index to (command_idx, local_template_idx)
+        # e.g., 0 -> (0, 0), 1 -> (0, 1), 2 -> (1, 0), 3 -> (1, 1)
+        self.flat_template_to_command_map: List[Tuple[int, int]] = []
+        
+        # A flat list of all template texts for all commands
         self.template_texts: List[str] = []
+        
+        # Maps a flat template index to its corresponding command index.
         self.template_to_command: List[int] = []
 
         for i, command in enumerate(self.commands):
-            # Add the canonical text
-            self.template_texts.append(command.text)
-            self.template_to_command.append(i)
-            # Add all aliases
-            for alias in command.aliases:
-                self.template_texts.append(alias)
+            templates = [command.text] + list(command.aliases)
+            self.command_templates.append(templates)
+            for j, template_text in enumerate(templates):
+                self.flat_template_to_command_map.append((i, j))
+                self.template_texts.append(template_text)
                 self.template_to_command.append(i)
         
-        self._build_embeddings()
+        self._build_embeddings(self.template_texts)
 
     def _normalize_commands(
         self,
@@ -50,7 +59,7 @@ class CommandBank:
                 raise TypeError("Each command must be a string or CommandSpec.")
         return normalized
 
-    def _build_embeddings(self):
+    def _build_embeddings(self, flat_template_texts: List[str]):
         """Generates IPA and embeddings for all templates."""
         ipa_texts = [
             self.encoder.text_to_ipa(text, lang)
@@ -58,11 +67,11 @@ class CommandBank:
         ]
         self.embeddings = self.encoder.encode_text(ipa_texts)
 
-    def _get_texts_with_language(self) -> List[tuple[str, str]]:
+    def _get_texts_with_language(self) -> List[Tuple[str, str]]:
         """Returns a list of (text, language) for all templates."""
         texts_with_lang = []
         for i, template_text in enumerate(self.template_texts):
-            command_idx = self.template_to_command[i]
+            command_idx, _ = self.flat_template_to_command_map[i]
             command = self.commands[command_idx]
             texts_with_lang.append((template_text, command.language))
         return texts_with_lang

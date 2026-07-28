@@ -1,0 +1,5 @@
+"audio_path","expected_text","is_known","top1_text","top1_score","top2_text","top2_score","margin","status","predicted_text","correct"
+"data/samples/go_in.wav","go in",True,"go in",0.5109056830406189,"scope look left",0.19260193407535553,0.31830374896526337,"MATCH","go in",True
+"data/samples/scope_look_left.wav","scope look left",True,"scope look left",0.7144978642463684,"go in",-0.1005110964179039,0.8150089606642723,"MATCH","scope look left",True
+"data/samples/good_morning.wav","",False,"go in",0.23640590906143188,"scope look left",0.12677456438541412,0.10963134467601776,"NO_MATCH","",True
+"data/samples/noise1.wav","",False,"scope look left",0.34531593322753906,"go in",0.2074562907218933,0.13785964250564575,"NO_MATCH","",True

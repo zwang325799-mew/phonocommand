@@ -303,10 +303,21 @@ class WhisperEncoder(WhisperPreTrainedModel):
                         output_attentions=output_attentions,
                     )
 
-                hidden_states = layer_outputs[0]
+                if torch.is_tensor(layer_outputs):
+                    hidden_states = layer_outputs
+                else:
+                    hidden_states = layer_outputs[0]
 
             if output_attentions:
-                all_attentions = all_attentions + (layer_outputs[1],)
+                if torch.is_tensor(layer_outputs):
+                    raise RuntimeError(
+                        "output_attentions is not supported by the installed "
+                        "transformers WhisperEncoderLayer API."
+                    )
+
+                all_attentions = all_attentions + (
+                    layer_outputs[1],
+                )
 
         hidden_states = self.layer_norm(hidden_states)
         if output_hidden_states:

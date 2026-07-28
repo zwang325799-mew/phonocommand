@@ -135,6 +135,7 @@ class SpeechEncoder(WhisperPreTrainedModel):
             )
 
         hidden_states = self.projector(encoder_outputs.last_hidden_state)
+        
         pooled_output = self.pooler(hidden_states,attention_mask[:,::2])
 
 

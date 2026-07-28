@@ -1,11 +1,38 @@
 
 from __future__ import annotations
 from dataclasses import dataclass, field
+from enum import Enum
 from typing import Any, List, Mapping, Optional, Tuple
 
 # ==============================================================================
 # V2 API: New public-facing types
 # ==============================================================================
+
+class MatchStatus(str, Enum):
+    """
+    Indicates the status of a match attempt, especially for open-set rejection.
+    """
+    MATCH = "MATCH"          # A confident match was found.
+    NO_MATCH = "NO_MATCH"    # The best candidate failed the minimum score threshold.
+    AMBIGUOUS = "AMBIGUOUS"  # The margin between the top two candidates was too small.
+
+    def __str__(self):
+        return self.value
+
+@dataclass(frozen=True)
+class RejectionConfig:
+    """
+    Configuration for the open-set rejection policy.
+    """
+    min_score: Optional[float] = None
+    min_margin: Optional[float] = None
+
+    def __post_init__(self):
+        if self.min_score is not None and not (0.0 <= self.min_score <= 1.0):
+            raise ValueError("min_score must be between 0.0 and 1.0.")
+        if self.min_margin is not None and self.min_margin < 0.0:
+            raise ValueError("min_margin must be non-negative.")
+
 
 @dataclass(frozen=True)
 class CommandSpec:
@@ -42,13 +69,56 @@ class CommandSpec:
 @dataclass(frozen=True)
 class MatchResult:
     """
-    Represents the result of a successful match. This is a public-facing API object.
+    Represents the result of a match attempt, including rejection status.
+    This is a public-facing API object.
     """
-    text: str  # The canonical text of the matched command
-    matched_text: str  # The specific text/alias that scored highest
-    score: float  # The similarity score (e.g., cosine similarity)
-    index: int  # The index of the command in the registered list
-    command: CommandSpec  # The full CommandSpec object that was matched
+    # Fields are made optional to support both old and new style initialization.
+    # The __post_init__ block handles validation and default value logic.
+    score: float
+    matched_text: str
+
+    text: Optional[str] = None
+    index: Optional[int] = None
+    command: Optional[CommandSpec] = None
+    
+    status: MatchStatus = MatchStatus.MATCH
+    candidate_text: Optional[str] = None
+    candidate_index: Optional[int] = None
+    second_score: Optional[float] = None
+    margin: Optional[float] = None
+
+    def __post_init__(self):
+        # This logic ensures that the object is consistent, regardless of
+        # how it was initialized.
+        
+        # If status is MATCH, core fields (text, index, command) must be present.
+        if self.status == MatchStatus.MATCH:
+            if self.text is None or self.index is None or self.command is None:
+                raise TypeError(
+                    "For a successful MATCH, 'text', 'index', and 'command' are required."
+                )
+            # For backward compatibility, populate candidate fields if they are missing.
+            if self.candidate_text is None:
+                object.__setattr__(self, 'candidate_text', self.text)
+            if self.candidate_index is None:
+                object.__setattr__(self, 'candidate_index', self.index)
+        
+        # If status is not MATCH, core fields must be None.
+        else:
+            if self.text is not None or self.index is not None or self.command is not None:
+                raise TypeError(
+                    "For a non-MATCH status, 'text', 'index', and 'command' must be None."
+                )
+            # Candidate fields must be present for rejected matches.
+            if self.candidate_text is None or self.candidate_index is None:
+                 raise TypeError(
+                    "For a non-MATCH status, 'candidate_text' and 'candidate_index' are required."
+                )
+
+    @property
+    def accepted(self) -> bool:
+        """Returns True if the match was accepted, False otherwise."""
+        return self.status == MatchStatus.MATCH
 
 
 # ==============================================================================

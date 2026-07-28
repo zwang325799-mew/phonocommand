@@ -6,10 +6,10 @@ from typing import List, Dict, Any
 # --- Resolve module name collision ---
 # This ensures that the local 'clap-ipa' module is imported instead of any
 # system-wide 'clap' library. The path is relative to this file's location.
-_project_root = Path(__file__).resolve().parent.parent.parent.parent
-_clap_path = _project_root / "clap-ipa"
-if str(_clap_path) not in sys.path:
-    sys.path.insert(0, str(_clap_path))
+# _project_root = Path(__file__).resolve().parent.parent.parent.parent
+# _clap_path = _project_root / "clap-ipa"
+# if str(_clap_path) not in sys.path:
+#     sys.path.insert(0, str(_clap_path))
 
 import numpy as np
 import torch

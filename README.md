@@ -90,3 +90,11 @@ run
 ```bash
 ./start_server.sh
 ```
+
+## Download Test Dataset
+
+
+
+```bash
+python -m pip install kaggle
+```
