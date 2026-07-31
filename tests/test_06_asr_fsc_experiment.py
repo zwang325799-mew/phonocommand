@@ -19,6 +19,8 @@ COMMANDS_PATH = (
     PROJECT_ROOT
     / "outputs"
     / "fsc"
+    / "command_banks"
+    / "k_8"
     / "commands.json"
 )
 

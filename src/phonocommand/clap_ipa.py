@@ -165,7 +165,41 @@ class ClapIpaEncoder:
             return_tensors="pt",
             padding=True,
             return_attention_mask=True,
-        ).to(self.device)
+        )
+
+        input_feature_length = (
+            speech_batch["input_features"].shape[-1]
+        )
+
+        attention_mask = speech_batch[
+            "attention_mask"
+        ]
+
+        mask_length = attention_mask.shape[-1]
+
+        if mask_length > input_feature_length:
+            attention_mask = attention_mask[
+                ...,
+                :input_feature_length,
+            ]
+        elif mask_length < input_feature_length:
+            attention_mask = F.pad(
+                attention_mask,
+                (
+                    0,
+                    input_feature_length
+                    - mask_length,
+                ),
+                value=0,
+            )
+
+        speech_batch["attention_mask"] = (
+            attention_mask
+        )
+
+        speech_batch = speech_batch.to(
+            self.device
+        )
 
         with torch.inference_mode():
             speech_output = self.speech_encoder(**speech_batch, return_dict=True)

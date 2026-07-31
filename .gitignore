@@ -54,6 +54,7 @@ clap-ipa/recordings/
 
 #
 legacy_backup/
+data/datasets
 
 git config user.email "zwang325799@gmail.com"
 
